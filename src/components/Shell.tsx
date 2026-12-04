@@ -1,0 +1,36 @@
+import type { ReactNode } from "react";
+import type { Route } from "../domain/types";
+import { useCoach } from "../state/store";
+
+export function Shell({ route, children }: { route: Route; children: ReactNode }) {
+  const { state } = useCoach();
+  const studentId = "studentId" in route ? route.studentId : "";
+  const student = state.students.find((item) => item.id === studentId);
+  return (
+    <div className="shell">
+      <a className="skip" href="#main">
+        跳到本屏内容
+      </a>
+      <nav aria-label="工作台">
+        <a href="#/" className={route.name === "students" ? "on" : ""}>
+          学员
+        </a>
+        {student ? (
+          <>
+            <p className="nav-name">{student.name}</p>
+            <a href={`#/students/${student.id}`} className={route.name === "profile" ? "on" : ""}>
+              档案
+            </a>
+            <a href={`#/students/${student.id}/skills`} className={route.name === "skills" ? "on" : ""}>
+              技能
+            </a>
+          </>
+        ) : null}
+        <a href="#/settings" className={route.name === "settings" ? "nav-end on" : "nav-end"}>
+          教学约定
+        </a>
+      </nav>
+      <main id="main">{children}</main>
+    </div>
+  );
+}

@@ -1,12 +1,13 @@
+import { leaksLibraryCitation } from "../data/library";
 import { characterLabel, phaseLabel } from "./labels";
 import type { Phase, Position } from "./types";
 import type { ResolvedTeach } from "./chess";
 
 const banned =
-  /最佳|引擎|评分|第\s*[0-9一二三四五六七八九十]+\s*选|亏了|centipawn|[+-]\d+\.\d+/u;
+  /最佳|引擎|评分|第\s*[0-9一二三四五六七八九十]+\s*选|亏了|专项知识库|centipawn|[+-]\d+\.\d+/u;
 
 export function isChildSafe(text: string): boolean {
-  return !banned.test(text);
+  return !banned.test(text) && !leaksLibraryCitation(text);
 }
 
 export type ChildPreview = {
@@ -26,7 +27,7 @@ export function buildChildPreview(
   const warningParts: string[] = [];
   if (coach.dropped) {
     warningParts.push(
-      `有 ${String(coach.dropped)} 句没有放进给孩子的纸面，因为里面有引擎、评分、最佳或名次这类说法。`,
+      `有 ${String(coach.dropped)} 句没有放进给孩子的纸面，因为里面有引擎、评分、最佳、名次或文献引用这类说法。`,
     );
   }
   if (teach.san && !teach.legal) {

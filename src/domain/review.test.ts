@@ -2,7 +2,14 @@ import { describe, expect, it } from "vitest";
 import { buildChart } from "./chart";
 import { buildChildPreview, isChildSafe } from "./childView";
 import { describeChoice, fenAt, legalSans, readPgn } from "./chess";
-import { seedConventions, seedGames } from "../data/seed";
+import {
+  formatCitation,
+  leaksLibraryCitation,
+  libraryCitationIds,
+  libraryCitations,
+  resolveCitations,
+} from "../data/library";
+import { seedConventions, seedGames, seedStudents } from "../data/seed";
 import { addTheme, createInitialState, importPgn, removeTheme } from "./state";
 
 const banned = /最佳|引擎|评分|第\s*[0-9一二三四五六七八九十]+\s*选|亏了|专项知识库|[+-]\d+\.\d+/u;
@@ -175,6 +182,142 @@ describe("技能图和教学约定", () => {
     expect(game?.positions).toEqual([]);
   });
 });
+
+describe("专项知识库引用", () => {
+  it("只有三条已核对条目，字段齐全，不把王的安全写成 Capablanca 的话", () => {
+    expect(libraryCitations.map((item) => item.id)).toEqual([
+      libraryCitationIds.capablanca,
+      libraryCitationIds.kotov,
+      libraryCitationIds.gobet,
+    ]);
+    for (const item of libraryCitations) {
+      expect(item.theme.length).toBeGreaterThan(0);
+      expect(item.entryName.length).toBeGreaterThan(0);
+      expect(item.compiledUrl).toMatch(/^https:\/\/docs\.google\.com\/document\/d\//);
+      expect(item.point.length).toBeGreaterThan(0);
+      expect(item.disclaimer).toBe("参考框架，不是本产品标准。");
+      expect(formatCitation(item)).toContain(`专项知识库 · ${item.theme} · ${item.entryName}。`);
+      expect(formatCitation(item)).toContain(item.point);
+      expect(formatCitation(item)).toContain(item.disclaimer);
+      expect(leaksLibraryCitation(item.point)).toBe(true);
+      expect(leaksLibraryCitation(item.entryName)).toBe(true);
+      for (const sentence of item.point.split("。")) {
+        if (sentence.trim().length > 0) expect(leaksLibraryCitation(sentence)).toBe(true);
+      }
+    }
+    const capablanca = libraryCitations[0];
+    expect(capablanca?.theme).toBe("经典书籍");
+    expect(capablanca?.entryName).toContain("Capablanca");
+    expect(capablanca?.entryName).toContain("Chess Fundamentals");
+    expect(capablanca?.point).toContain("开局一般战略");
+    expect(capablanca?.point).toContain("控制中心");
+    expect(capablanca?.point).not.toContain("王的安全");
+    expect(capablanca?.compiledUrl).toBe(
+      "https://docs.google.com/document/d/1d1a5gIMB0DtPYdEZnh__GLEAeaRalxh1/edit",
+    );
+    const kotov = libraryCitations[1];
+    expect(kotov?.point).toContain("候选着法");
+    expect(kotov?.point).toContain("分析树");
+    expect(kotov?.point).toContain("全书未收录");
+    expect(kotov?.compiledUrl).toBe(
+      "https://docs.google.com/document/d/16UBnM5K8zWJcVqkLeGp4YtL6qy_xd4Bz/edit",
+    );
+    const gobet = libraryCitations[2];
+    expect(gobet?.theme).toBe("训练方法");
+    expect(gobet?.point).toContain("1800");
+    expect(gobet?.point).toContain("2400");
+    expect(gobet?.point).toContain("由简到繁");
+    expect(gobet?.point).toContain("不作为本产品的训练标准");
+    expect(gobet?.compiledUrl).toBe(
+      "https://docs.google.com/document/d/1b1YIOHkQ_sMmgucez8m74IRNBf-fhl02/edit",
+    );
+    expect(resolveCitations(["missing", libraryCitationIds.kotov]).map((item) => item.id)).toEqual([
+      libraryCitationIds.kotov,
+    ]);
+    expect(leaksLibraryCitation("王先离开中心，计算少，也不对攻。")).toBe(false);
+  });
+
+  it("占位句已换成真实条目，Gobet 不挂到约 1200 的小林身上", () => {
+    const texts = collectStrings({ seedGames, seedStudents, libraryCitations });
+    expect(texts.some((text) => text.includes("专项知识库占位"))).toBe(false);
+    expect(texts.some((text) => text.includes("库还没有条目，这不是引文"))).toBe(false);
+    const linCastle = position("lin-center", "lin-center-castle");
+    const linSuitable = linCastle.candidates.find((candidate) => candidate.suitable);
+    expect(linSuitable?.citationIds).toEqual([libraryCitationIds.capablanca]);
+    expect(linSuitable?.suitableReason).not.toMatch(/专项知识库|占位|Capablanca/);
+    expect(linSuitable?.suitableReason).toContain("王");
+    const linOpening = seedGames
+      .find((game) => game.id === "lin-center")
+      ?.marks.find((mark) => mark.skillId === "opening");
+    expect(linOpening?.citationIds).toEqual([libraryCitationIds.capablanca]);
+    const chenCastle = position("chen-develop", "chen-dev-castle");
+    const chenSuitable = chenCastle.candidates.find((candidate) => candidate.suitable);
+    expect(chenSuitable?.citationIds).toEqual([libraryCitationIds.capablanca]);
+    expect(chenSuitable?.suitableReason).not.toMatch(/专项知识库|占位/);
+    const chenGame = seedGames.find((game) => game.id === "chen-develop");
+    expect(chenGame?.thinking.citationIds).toEqual([libraryCitationIds.kotov]);
+    expect(chenGame?.marks.find((mark) => mark.skillId === "opening")?.citationIds).toEqual([
+      libraryCitationIds.capablanca,
+    ]);
+    const chen = seedStudents.find((student) => student.id === "chen");
+    expect(chen?.goalCitationIds).toEqual([libraryCitationIds.kotov, libraryCitationIds.gobet]);
+    const chenTwo = position("chen-two", "chen-two-mate");
+    expect(chenTwo.candidates.find((candidate) => candidate.san === "Qe8+")?.citationIds).toEqual([
+      libraryCitationIds.kotov,
+    ]);
+    const linIds = collectStrings(seedGames.filter((game) => game.studentId === "lin")).join(" ");
+    const linGoal = seedStudents.find((student) => student.id === "lin")?.goalCitationIds ?? [];
+    expect(linIds.includes(libraryCitationIds.gobet)).toBe(false);
+    expect(linGoal).toEqual([]);
+  });
+
+  it("给孩子的纸面不带文献，评语里的引文整句撤下", () => {
+    const state = createInitialState();
+    for (const game of state.games.filter((item) => item.precomputed)) {
+      const lesson = state.lessons[game.id];
+      const read = readPgn(game.pgn);
+      if (!lesson || !read.ok) continue;
+      for (const item of game.positions) {
+        const preview = buildChildPreview(
+          item,
+          lesson.focus,
+          describeChoice(item, lesson.taught[item.id] ?? { mode: "none" }, legalSans(read, item.ply)),
+          lesson.comments[item.id] ?? "",
+        );
+        const text = preview.paragraphs.join("\n");
+        expect(leaksLibraryCitation(text), item.id).toBe(false);
+        expect(text, item.id).not.toMatch(/专项知识库|Capablanca|Kotov|Gobet|Jansen|编译页/);
+      }
+    }
+    const game = state.games.find((item) => item.id === "lin-center");
+    const item = game?.positions.find((position) => position.id === "lin-center-castle");
+    const read = game ? readPgn(game.pgn) : undefined;
+    const citation = libraryCitations.find((entry) => entry.id === libraryCitationIds.capablanca);
+    if (!game || !item || !read?.ok || !citation) throw new Error("缺少样例");
+    const preview = buildChildPreview(
+      item,
+      "opening",
+      describeChoice(item, { mode: "candidate", san: "O-O" }, legalSans(read, item.ply)),
+      formatCitation(citation),
+    );
+    expect(preview.paragraphs.join("")).not.toMatch(/Capablanca|专项知识库|First Principles|参考框架/);
+    expect(preview.warning).toContain("没有放进");
+    expect(isChildSafe(formatCitation(citation))).toBe(false);
+  });
+});
+
+function position(gameId: string, positionId: string) {
+  const found = seedGames.find((game) => game.id === gameId)?.positions.find((item) => item.id === positionId);
+  if (!found) throw new Error(positionId);
+  return found;
+}
+
+function collectStrings(value: unknown): string[] {
+  if (typeof value === "string") return [value];
+  if (Array.isArray(value)) return value.flatMap((item) => collectStrings(item));
+  if (value && typeof value === "object") return Object.values(value).flatMap((item) => collectStrings(item));
+  return [];
+}
 
 function previewOf(gameId: string, positionId: string): string {
   const state = createInitialState();

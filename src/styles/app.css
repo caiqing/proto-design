@@ -499,6 +499,23 @@ h2 {
   padding-top: 0.6rem;
 }
 
+.goal-note {
+  margin-top: 0.8rem;
+}
+
+.citation {
+  margin-top: 0.35rem;
+  max-width: 40rem;
+  color: var(--ink);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.citation a {
+  color: inherit;
+  text-underline-offset: 0.15em;
+}
+
 .chart-wrap {
   overflow-x: auto;
   margin-top: 1rem;

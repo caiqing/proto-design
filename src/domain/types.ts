@@ -23,6 +23,7 @@ export type Candidate = {
   suitable: boolean;
   engineReason: string;
   suitableReason: string;
+  citationIds?: string[];
   childLine: string;
   note: string;
 };
@@ -56,6 +57,7 @@ export type SeedMark = {
   evidence: string;
   positionId: string;
   core: boolean;
+  citationIds?: string[];
 };
 
 export type Game = {
@@ -76,7 +78,7 @@ export type Game = {
   endgames: { id: string; label: string }[];
   initialFocus: Phase;
   initialPositionId: string;
-  thinking: { on: boolean; note: string; stanceId: string };
+  thinking: { on: boolean; note: string; stanceId: string; citationIds?: string[] };
   time: { on: boolean; note: string; stanceId: string };
 };
 
@@ -86,6 +88,7 @@ export type Student = {
   ratingLabel: string;
   ageBand: AgeBand;
   goal: string;
+  goalCitationIds?: string[];
   timeControlId: string;
   tendency: Tendency;
   openings: string;
@@ -125,7 +128,7 @@ export type LessonState = {
 };
 
 export type CoachState = {
-  version: 1;
+  version: 2;
   students: Student[];
   games: Game[];
   lessons: Record<string, LessonState>;

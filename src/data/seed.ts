@@ -1,5 +1,6 @@
 // 引擎偏好已事先定好，数据里不存放分数。运行时不调用引擎。
 import type { Candidate, Conventions, Game, Position, Student } from "../domain/types";
+import { libraryCitationIds } from "./library";
 
 export const seedConventions: Conventions = {
   stances: [
@@ -21,9 +22,6 @@ export const seedConventions: Conventions = {
     { id: "double", label: "双重威胁" },
   ],
 };
-
-const citation =
-  "〔专项知识库占位〕出子、中心、王的安全。库还没有条目，这不是引文。";
 
 function move(input: Candidate): Candidate {
   return input;
@@ -56,7 +54,8 @@ const linCastle: Position = {
       engine: true,
       suitable: true,
       engineReason: "引擎把先易位和先跳后翼马看成几乎一样。这一栏放易位，因为它先安顿王，不去对攻。",
-      suitableReason: `计算少，王离开中心，不对攻。你现在要练的是少漏子，易位让王先安全。${citation}`,
+      suitableReason: "计算少，王离开中心，不对攻。你现在要练的是少漏子，易位让王先安全。",
+      citationIds: [libraryCitationIds.capablanca],
       childLine: "王先离开中心，计算少，也不对攻。",
       note: "",
     }),
@@ -329,7 +328,8 @@ const chenCastle: Position = {
       engine: false,
       suitable: true,
       engineReason: "",
-      suitableReason: `王离开中心，计算少，不对攻。开局原则看的是出子、中心和王的安全，不是背谱。${citation}`,
+      suitableReason: "王离开中心，计算少，不对攻。开局原则看的是出子、中心和王的安全，不是背谱。",
+      citationIds: [libraryCitationIds.capablanca],
       childLine: "王先离开中心，更稳，计算少，也不对攻。",
       note: "",
     }),
@@ -395,6 +395,7 @@ const chenTwo: Position = {
           ...candidate,
           suitableReason:
             "两步就能算完，是把守底线的车引开，不是无目的的对攻。符合先把两条短变化算清的目标。",
+          citationIds: [libraryCitationIds.kotov],
         }
       : candidate,
   ),
@@ -466,6 +467,7 @@ export const seedStudents: Student[] = [
     ratingLabel: "某线上平台 1220",
     ageBand: "upper-primary",
     goal: "走棋前先找对方的威胁，少漏子",
+    goalCitationIds: [],
     timeControlId: "tc-10",
     tendency: "sharp",
     openings: "对局里实际走过中心兵对中心兵，象出到 c4。这里记方向，不记套路。",
@@ -476,6 +478,7 @@ export const seedStudents: Student[] = [
     ratingLabel: "某市青少年积分 1580",
     ageBand: "junior",
     goal: "先把两条主要变化算完，再决定要不要对攻",
+    goalCitationIds: [libraryCitationIds.kotov, libraryCitationIds.gobet],
     timeControlId: "tc-15-10",
     tendency: "solid",
     openings: "对局里实际走过 d4、e3 这一路稳健布局。这里记方向，不记套路。",
@@ -512,6 +515,7 @@ export const seedGames: Game[] = [
         stanceId: "uneven",
         evidence: "先走了 h3，王还在中心。易位可以更早。",
         positionId: "lin-center-castle",
+        citationIds: [libraryCitationIds.capablanca],
         core: true,
       },
       {
@@ -702,6 +706,7 @@ export const seedGames: Game[] = [
         stanceId: "met",
         evidence: "出子之后选择易位，王离开中心。",
         positionId: "chen-dev-castle",
+        citationIds: [libraryCitationIds.capablanca],
         core: true,
       },
     ],
@@ -712,6 +717,7 @@ export const seedGames: Game[] = [
       on: true,
       note: "易位前他说得出王还在中心。样例里由教练标上，不是系统判断的。",
       stanceId: "met",
+      citationIds: [libraryCitationIds.kotov],
     },
     time: emptyTime,
   },

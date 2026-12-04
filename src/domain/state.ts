@@ -10,7 +10,7 @@ import type {
   TaughtChoice,
 } from "./types";
 
-export const STATE_VERSION = 1 as const;
+export const STATE_VERSION = 2 as const;
 
 export function createInitialState(): CoachState {
   const games = structuredClone(seedGames);

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Board, type BoardArrow } from "../components/Board";
 import { Button } from "../components/ui";
+import { formatCitation, resolveCitations } from "../data/library";
 import { describeChoice, fenAt, legalSans, locateSan, movePlayedAt, readPgn, arrivalAt } from "../domain/chess";
 import { characterLabel, phaseLabel, phases, verdictLabel } from "../domain/labels";
 import { updateLesson } from "../domain/state";
@@ -199,6 +200,7 @@ function Draft({ studentId, gameId }: { studentId: string; gameId: string }) {
                       </p>
                       <p>{characterLabel(suitableMove.character)}</p>
                       <p>{suitableMove.suitableReason}</p>
+                      <CitationNotes ids={suitableMove.citationIds} />
                     </>
                   ) : (
                     <p>这一栏没有单独的着法。</p>
@@ -383,6 +385,7 @@ function Draft({ studentId, gameId }: { studentId: string; gameId: string }) {
                     })
                   }
                 />
+                <CitationNotes ids={mark.citationIds} />
               </div>
             ))}
             <label className="field">
@@ -438,12 +441,15 @@ function Draft({ studentId, gameId }: { studentId: string; gameId: string }) {
               记下思考过程。第一期由教练标，系统不自动判断。
             </label>
             {lesson.thinkingOn ? (
-              <textarea
-                rows={2}
-                aria-label="思考过程"
-                value={lesson.thinkingNote}
-                onChange={(event) => patch({ ...lesson, thinkingNote: event.target.value })}
-              />
+              <>
+                <textarea
+                  rows={2}
+                  aria-label="思考过程"
+                  value={lesson.thinkingNote}
+                  onChange={(event) => patch({ ...lesson, thinkingNote: event.target.value })}
+                />
+                <CitationNotes ids={game.thinking.citationIds} />
+              </>
             ) : null}
             <label className="checkline">
               <input
@@ -460,6 +466,15 @@ function Draft({ studentId, gameId }: { studentId: string; gameId: string }) {
                 value={lesson.timeNote}
                 onChange={(event) => patch({ ...lesson, timeNote: event.target.value })}
               />
+            ) : null}
+            {student.goalCitationIds && student.goalCitationIds.length > 0 ? (
+              <div className="goal-note">
+                <p>
+                  <strong>训练目标。</strong>
+                  {student.goal}
+                </p>
+                <CitationNotes ids={student.goalCitationIds} />
+              </div>
             ) : null}
           </div>
         </div>
@@ -533,6 +548,23 @@ function RawReview({ studentId, gameId }: { studentId: string; gameId: string })
         ))}
       </div>
     </section>
+  );
+}
+
+function CitationNotes({ ids }: { ids: readonly string[] | undefined }) {
+  const items = resolveCitations(ids);
+  if (items.length === 0) return null;
+  return (
+    <div className="citations">
+      {items.map((item) => (
+        <p key={item.id} className="citation" data-citation={item.id}>
+          {formatCitation(item)}{" "}
+          <a href={item.compiledUrl} target="_blank" rel="noopener noreferrer">
+            编译页
+          </a>
+        </p>
+      ))}
+    </div>
   );
 }
 

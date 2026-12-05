@@ -6,15 +6,23 @@ export function Button({
   kind = "primary",
   type = "button",
   disabled = false,
+  pressed,
 }: {
   children: ReactNode;
   onClick?: () => void;
   kind?: "primary" | "quiet";
   type?: "button" | "submit";
   disabled?: boolean;
+  pressed?: boolean;
 }) {
   return (
-    <button type={type} className={kind === "primary" ? "btn" : "btn quiet"} onClick={onClick} disabled={disabled}>
+    <button
+      type={type}
+      className={kind === "primary" ? "btn" : "btn quiet"}
+      onClick={onClick}
+      disabled={disabled}
+      aria-pressed={pressed}
+    >
       {children}
     </button>
   );

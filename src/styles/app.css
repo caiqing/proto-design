@@ -574,6 +574,160 @@ h2 {
   max-width: 38rem;
 }
 
+.review-work {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(22rem, 26rem);
+  gap: 1.5rem 2rem;
+  align-items: start;
+  margin-top: 1rem;
+}
+
+.talk-with-board {
+  display: grid;
+  grid-template-columns: auto minmax(18rem, 1fr);
+  gap: 1.5rem 2rem;
+  align-items: start;
+  margin-top: 1.25rem;
+}
+
+.talk-solo {
+  margin-top: 1.25rem;
+  max-width: 54rem;
+}
+
+.review-work .talk-solo {
+  margin-top: 0;
+  max-width: none;
+}
+
+.talk-column {
+  position: sticky;
+  top: 1rem;
+  min-width: 0;
+}
+
+.talk {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  min-width: 0;
+  max-height: calc(100vh - 2rem);
+}
+
+.talk-log {
+  display: grid;
+  gap: 0.85rem;
+  align-content: start;
+  overflow: auto;
+  flex: 0 1 auto;
+  max-height: 12rem;
+}
+
+.talk-now {
+  display: grid;
+  gap: 0.75rem;
+  align-content: start;
+  overflow: auto;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--line);
+}
+
+.talk-now h2,
+.talk h2 {
+  margin-top: 0;
+}
+
+.bubble {
+  display: grid;
+  gap: 0.35rem;
+  border-left: 3px solid var(--line);
+  padding-left: 0.75rem;
+}
+
+.bubble.coach {
+  border-left-color: var(--ink);
+}
+
+.speaker {
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.draft-strip {
+  display: grid;
+  gap: 0.35rem;
+  padding-bottom: 0.7rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.choice-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.jump-row {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  background: var(--paper);
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--line);
+}
+
+.picks {
+  display: grid;
+  max-width: 42rem;
+}
+
+.pick {
+  display: grid;
+  gap: 0.2rem;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  border-top: 1px solid var(--line);
+  padding: 0.75rem 0;
+  cursor: pointer;
+}
+
+.pick:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+.pick:hover {
+  background: color-mix(in srgb, var(--desk) 65%, var(--paper));
+}
+
+.talk .pair {
+  grid-template-columns: 1fr;
+}
+
+.talk .pair section + section {
+  border-left: 0;
+  padding-left: 0;
+  border-top: 1px solid var(--line);
+  padding-top: 0.8rem;
+}
+
+.talk a {
+  color: var(--ink);
+}
+
+.talk .mark .btn {
+  justify-self: start;
+}
+
+.talk .citation {
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
 @media (max-width: 960px) {
   .shell {
     display: block;
@@ -596,6 +750,11 @@ h2 {
 
   nav a {
     padding: 0.45rem 0.7rem;
+    white-space: nowrap;
+  }
+
+  .nav-name {
+    white-space: nowrap;
   }
 
   nav a.on {
@@ -610,10 +769,20 @@ h2 {
     padding: 1.25rem 1rem 2.5rem;
   }
 
+  .review-work,
+  .talk-with-board,
   .review-grid,
   .pair,
   .editor-row {
     grid-template-columns: 1fr;
+  }
+
+  .talk-column {
+    position: static;
+  }
+
+  .talk {
+    max-height: none;
   }
 
   .pair section + section {

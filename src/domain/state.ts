@@ -6,6 +6,7 @@ import type {
   Game,
   LessonState,
   MarkState,
+  Phase,
   Student,
   TaughtChoice,
 } from "./types";
@@ -158,4 +159,100 @@ export function removeTimeControl(state: CoachState, timeControlId: string): Coa
     ...state.conventions,
     timeControls: state.conventions.timeControls.filter((item) => item.id !== timeControlId),
   });
+}
+
+export function setFocus(lesson: LessonState, focus: Phase): LessonState {
+  return { ...lesson, focus };
+}
+
+export function setLessonPosition(lesson: LessonState, positionId: string): LessonState {
+  return { ...lesson, positionId };
+}
+
+export function setComment(lesson: LessonState, positionId: string, comment: string): LessonState {
+  return { ...lesson, comments: { ...lesson.comments, [positionId]: comment } };
+}
+
+export function toggleMark(lesson: LessonState, skillId: string, positionId: string): LessonState {
+  return {
+    ...lesson,
+    marks: lesson.marks.map((mark) =>
+      mark.skillId === skillId && mark.positionId === positionId ? { ...mark, on: !mark.on } : mark,
+    ),
+  };
+}
+
+export function setMarkStance(
+  lesson: LessonState,
+  skillId: string,
+  positionId: string,
+  stanceId: string,
+): LessonState {
+  return {
+    ...lesson,
+    marks: lesson.marks.map((mark) =>
+      mark.skillId === skillId && mark.positionId === positionId ? { ...mark, stanceId } : mark,
+    ),
+  };
+}
+
+export function setMarkEvidence(
+  lesson: LessonState,
+  skillId: string,
+  positionId: string,
+  evidence: string,
+): LessonState {
+  return {
+    ...lesson,
+    marks: lesson.marks.map((mark) =>
+      mark.skillId === skillId && mark.positionId === positionId ? { ...mark, evidence } : mark,
+    ),
+  };
+}
+
+export function ensureMark(lesson: LessonState, mark: MarkState): LessonState {
+  const existing = lesson.marks.find((item) => item.skillId === mark.skillId);
+  if (existing) {
+    return {
+      ...lesson,
+      marks: lesson.marks.map((item) => (item.skillId === mark.skillId ? { ...item, on: true } : item)),
+    };
+  }
+  return { ...lesson, marks: [...lesson.marks, mark] };
+}
+
+export function setThinkingOn(lesson: LessonState, on: boolean): LessonState {
+  return { ...lesson, thinkingOn: on };
+}
+
+export function setThinkingNote(lesson: LessonState, note: string): LessonState {
+  return { ...lesson, thinkingNote: note };
+}
+
+export function setTimeOn(lesson: LessonState, on: boolean): LessonState {
+  return { ...lesson, timeOn: on };
+}
+
+export function setTimeNote(lesson: LessonState, note: string): LessonState {
+  return { ...lesson, timeNote: note };
+}
+
+export function coreMarkCount(lesson: LessonState): number {
+  return lesson.marks.filter((mark) => mark.on && mark.core).length + (lesson.thinkingOn ? 1 : 0);
+}
+
+export function addableSkillOptions(
+  endgames: { id: string; label: string }[],
+  themes: { id: string; label: string }[],
+): { skillId: string; label: string; core: boolean }[] {
+  return [
+    { skillId: "safety", label: "安全性", core: true },
+    { skillId: "opening", label: "开局原则", core: true },
+    ...themes.map((theme) => ({ skillId: `tactic:${theme.id}`, label: `战术 · ${theme.label}`, core: true })),
+    ...endgames.map((endgame) => ({
+      skillId: `endgame:${endgame.id}`,
+      label: `残局 · ${endgame.label}`,
+      core: true,
+    })),
+  ];
 }

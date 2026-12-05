@@ -138,6 +138,7 @@ export type CoachState = {
 export type Route =
   | { name: "students" }
   | { name: "settings" }
+  | { name: "talk" }
   | { name: "profile"; studentId: string }
   | { name: "skills"; studentId: string }
   | { name: "review"; studentId: string; gameId: string }

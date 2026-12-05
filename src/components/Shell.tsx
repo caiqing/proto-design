@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { coachTalkEnabled } from "../domain/flags";
 import type { Route } from "../domain/types";
 import { useCoach } from "../state/store";
 
@@ -15,6 +16,11 @@ export function Shell({ route, children }: { route: Route; children: ReactNode }
         <a href="#/" className={route.name === "students" ? "on" : ""}>
           学员
         </a>
+        {coachTalkEnabled ? (
+          <a href="#/talk" className={route.name === "talk" ? "on" : ""}>
+            课前对话
+          </a>
+        ) : null}
         {student ? (
           <>
             <p className="nav-name">{student.name}</p>

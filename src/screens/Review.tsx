@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
 import { Board, type BoardArrow } from "../components/Board";
+import { CitationNotes } from "../components/Citations";
+import { CoachTalk } from "../components/CoachTalk";
 import { Button } from "../components/ui";
-import { formatCitation, resolveCitations } from "../data/library";
 import { describeChoice, fenAt, legalSans, locateSan, movePlayedAt, readPgn, arrivalAt } from "../domain/chess";
+import { coachTalkEnabled } from "../domain/flags";
 import { characterLabel, phaseLabel, phases, verdictLabel } from "../domain/labels";
-import { updateLesson } from "../domain/state";
+import { addableSkillOptions, updateLesson } from "../domain/state";
 import type { Color, LessonState, MoveCharacter, Phase, Position } from "../domain/types";
 import { useCoach } from "../state/store";
 
@@ -52,7 +54,7 @@ function Draft({ studentId, gameId }: { studentId: string; gameId: string }) {
   const arrows: BoardArrow[] = browsing ? [] : arrowsFor(position, teach.legal ? teach.san : null, read);
   const arrival = arrivalAt(read, boardPly);
   const coreCount = lesson.marks.filter((mark) => mark.on && mark.core).length + (lesson.thinkingOn ? 1 : 0);
-  const addable = addableSkills(game.endgames, state.conventions.themes);
+  const addable = addableSkillOptions(game.endgames, state.conventions.themes);
 
   function patch(next: LessonState) {
     setState(updateLesson(state, currentGame.id, next));
@@ -71,6 +73,8 @@ function Draft({ studentId, gameId }: { studentId: string; gameId: string }) {
         {game.dateLabel}，对 {game.opponent}。{game.resultLabel}。{game.timeControlNote}
       </p>
       {game.sampleNote ? <p className="note">{game.sampleNote}</p> : null}
+      <div className="review-work">
+      <div>
       <div className="focus-row">
         <label>
           这节主讲
@@ -479,6 +483,18 @@ function Draft({ studentId, gameId }: { studentId: string; gameId: string }) {
           </div>
         </div>
       </div>
+      </div>
+      {coachTalkEnabled ? (
+        <CoachTalk
+          key={currentGame.id}
+          mode="review"
+          studentId={student.id}
+          gameId={currentGame.id}
+          positionId={position.id}
+          showBoard={false}
+        />
+      ) : null}
+      </div>
     </section>
   );
 }
@@ -505,6 +521,8 @@ function RawReview({ studentId, gameId }: { studentId: string; gameId: string })
       <p className="quiet">
         {game.opponent}。{game.resultLabel}。{game.timeControlNote}
       </p>
+      <div className="review-work">
+      <div>
       <label className="inline-field">
         这盘孩子执
         <select
@@ -547,24 +565,12 @@ function RawReview({ studentId, gameId }: { studentId: string; gameId: string })
           </button>
         ))}
       </div>
+      </div>
+      {coachTalkEnabled ? (
+        <CoachTalk key={game.id} mode="review" studentId={student.id} gameId={game.id} showBoard={false} />
+      ) : null}
+      </div>
     </section>
-  );
-}
-
-function CitationNotes({ ids }: { ids: readonly string[] | undefined }) {
-  const items = resolveCitations(ids);
-  if (items.length === 0) return null;
-  return (
-    <div className="citations">
-      {items.map((item) => (
-        <p key={item.id} className="citation" data-citation={item.id}>
-          {formatCitation(item)}{" "}
-          <a href={item.compiledUrl} target="_blank" rel="noopener noreferrer">
-            编译页
-          </a>
-        </p>
-      ))}
-    </div>
   );
 }
 
@@ -585,15 +591,3 @@ function arrowsFor(
   return arrows;
 }
 
-function addableSkills(endgames: { id: string; label: string }[], themes: { id: string; label: string }[]) {
-  return [
-    { skillId: "safety", label: "安全性", core: true },
-    { skillId: "opening", label: "开局原则", core: true },
-    ...themes.map((theme) => ({ skillId: `tactic:${theme.id}`, label: `战术 · ${theme.label}`, core: true })),
-    ...endgames.map((endgame) => ({
-      skillId: `endgame:${endgame.id}`,
-      label: `残局 · ${endgame.label}`,
-      core: true,
-    })),
-  ];
-}

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Shell } from "./components/Shell";
+import { parseRoute } from "./domain/route";
 import type { Route } from "./domain/types";
 import { Preview } from "./screens/Preview";
 import { Profile } from "./screens/Profile";
@@ -7,6 +8,7 @@ import { Review } from "./screens/Review";
 import { Settings } from "./screens/Settings";
 import { Skills } from "./screens/Skills";
 import { Students } from "./screens/Students";
+import { Talk } from "./screens/Talk";
 
 export function App() {
   const [route, setRoute] = useState(() => parseRoute(window.location.hash));
@@ -32,6 +34,8 @@ function render(route: Route) {
       return <Students />;
     case "settings":
       return <Settings />;
+    case "talk":
+      return <Talk />;
     case "profile":
       return <Profile studentId={route.studentId} />;
     case "skills":
@@ -55,6 +59,8 @@ function titleFor(route: Route): string {
       return "学员 · 课前复盘";
     case "settings":
       return "教学约定 · 课前复盘";
+    case "talk":
+      return "课前对话 · 课前复盘";
     case "profile":
       return "档案 · 课前复盘";
     case "skills":
@@ -72,28 +78,3 @@ function titleFor(route: Route): string {
   }
 }
 
-export function parseRoute(hash: string): Route {
-  const parts = hash.replace(/^#/, "").split("/").filter((part) => part.length > 0);
-  if (parts.length === 0) return { name: "students" };
-  if (parts[0] === "settings" && parts.length === 1) return { name: "settings" };
-  if (parts[0] === "students" && parts[1] && parts.length === 2) {
-    return { name: "profile", studentId: parts[1] };
-  }
-  if (parts[0] === "students" && parts[1] && parts[2] === "skills" && parts.length === 3) {
-    return { name: "skills", studentId: parts[1] };
-  }
-  if (parts[0] === "students" && parts[1] && parts[2] === "games" && parts[3] && parts.length === 4) {
-    return { name: "review", studentId: parts[1], gameId: parts[3] };
-  }
-  if (
-    parts[0] === "students" &&
-    parts[1] &&
-    parts[2] === "games" &&
-    parts[3] &&
-    parts[4] === "preview" &&
-    parts.length === 5
-  ) {
-    return { name: "preview", studentId: parts[1], gameId: parts[3] };
-  }
-  return { name: "missing" };
-}

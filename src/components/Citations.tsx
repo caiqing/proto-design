@@ -1,7 +1,16 @@
-import { formatCitation, resolveCitations } from "../data/library";
+import { formatCitation, resolveCitations, type LibraryCitation } from "../data/library";
 
-export function CitationNotes({ ids }: { ids: readonly string[] | undefined }) {
-  const items = resolveCitations(ids);
+export function CitationNotes({
+  ids,
+  extra = [],
+}: {
+  ids: readonly string[] | undefined;
+  extra?: readonly LibraryCitation[];
+}) {
+  const fromLibrary = resolveCitations(ids);
+  const known = new Set(fromLibrary.map((item) => item.id));
+  const more = extra.filter((item) => ids?.includes(item.id) && !known.has(item.id));
+  const items = [...fromLibrary, ...more];
   if (items.length === 0) return null;
   return (
     <div className="citations">

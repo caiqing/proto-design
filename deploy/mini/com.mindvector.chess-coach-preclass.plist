@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.mindvector.chess-coach-preclass</string>
+  <key>WorkingDirectory</key>
+  <string>/Users/aki/projects/chess-coach-preclass</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/Users/aki/.nvm/versions/node/v22.23.3/bin/node</string>
+    <string>--experimental-strip-types</string>
+    <string>server/index.ts</string>
+  </array>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PRECLASS_ENV_FILE</key>
+    <string>/Users/aki/projects/chess-coach-preclass/.env</string>
+    <key>HOST</key>
+    <string>127.0.0.1,100.121.149.22</string>
+    <key>PORT</key>
+    <string>4371</string>
+  </dict>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <true/>
+  <key>StandardOutPath</key>
+  <string>/Users/aki/projects/chess-coach-preclass/logs/preclass.out.log</string>
+  <key>StandardErrorPath</key>
+  <string>/Users/aki/projects/chess-coach-preclass/logs/preclass.err.log</string>
+</dict>
+</plist>

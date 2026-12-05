@@ -4,7 +4,7 @@ import type { Phase, Position } from "./types";
 import type { ResolvedTeach } from "./chess";
 
 const banned =
-  /最佳|引擎|评分|第\s*[0-9一二三四五六七八九十]+\s*选|亏了|专项知识库|centipawn|[+-]\d+\.\d+/u;
+  /最佳|引擎|评分|第\s*[0-9一二三四五六七八九十]+\s*选|亏了|专项知识库|centipawn|[+-]\d+\.\d+|《[^》]{1,80}》|全书未收录/u;
 
 export function isChildSafe(text: string): boolean {
   return !banned.test(text) && !leaksLibraryCitation(text);

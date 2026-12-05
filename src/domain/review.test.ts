@@ -303,6 +303,14 @@ describe("专项知识库引用", () => {
     expect(preview.paragraphs.join("")).not.toMatch(/Capablanca|专项知识库|First Principles|参考框架/);
     expect(preview.warning).toContain("没有放进");
     expect(isChildSafe(formatCitation(citation))).toBe(false);
+    const titled = buildChildPreview(
+      item,
+      "opening",
+      describeChoice(item, { mode: "candidate", san: "O-O" }, legalSans(read, item.ply)),
+      "可以对照《My System》里的计划。",
+    );
+    expect(titled.paragraphs.join("")).not.toMatch(/My System|《/);
+    expect(titled.warning).toContain("没有放进");
   });
 });
 

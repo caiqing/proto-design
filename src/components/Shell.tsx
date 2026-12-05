@@ -1,10 +1,12 @@
 import type { ReactNode } from "react";
 import { coachTalkEnabled } from "../domain/flags";
 import type { Route } from "../domain/types";
+import { useAuthChrome } from "../state/auth";
 import { useCoach } from "../state/store";
 
 export function Shell({ route, children }: { route: Route; children: ReactNode }) {
   const { state } = useCoach();
+  const auth = useAuthChrome();
   const studentId = "studentId" in route ? route.studentId : "";
   const student = state.students.find((item) => item.id === studentId);
   return (
@@ -13,6 +15,7 @@ export function Shell({ route, children }: { route: Route; children: ReactNode }
         跳到本屏内容
       </a>
       <nav aria-label="工作台">
+        {auth.name ? <p className="quiet session-name">{auth.name}</p> : null}
         <a href="#/" className={route.name === "students" ? "on" : ""}>
           学员
         </a>
@@ -35,6 +38,7 @@ export function Shell({ route, children }: { route: Route; children: ReactNode }
         <a href="#/settings" className={route.name === "settings" ? "nav-end on" : "nav-end"}>
           教学约定
         </a>
+        {auth.showLogout ? <a href="/auth/logout">退出登录</a> : null}
       </nav>
       <main id="main">{children}</main>
     </div>

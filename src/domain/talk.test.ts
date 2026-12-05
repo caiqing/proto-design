@@ -72,6 +72,7 @@ describe("课前对话", () => {
       suitable?.reason ?? "",
       ...alternateLines(bishop),
     ].join("\n");
+    expect(prepareOpening).toContain("模型");
     expect(text).not.toMatch(coachBanned);
     expect(text).not.toMatch(/Capablanca|Kotov|Gobet|专项知识库/);
     expect(playedLine(bishop)).toContain("Re1");

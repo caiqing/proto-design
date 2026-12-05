@@ -48,6 +48,21 @@ nav a.on {
   font-weight: 700;
 }
 
+.session-name {
+  padding: 0 1rem 0.75rem;
+}
+
+.gate {
+  min-height: 100vh;
+  background: var(--paper);
+  padding: 1.75rem 2rem 3rem;
+}
+
+.model-suggest {
+  display: grid;
+  gap: 0.75rem;
+}
+
 main {
   background: var(--paper);
   padding: 1.75rem 2rem 3rem;
@@ -648,6 +663,14 @@ h2 {
 
 .bubble.coach {
   border-left-color: var(--ink);
+}
+
+.bubble.error {
+  border-left-color: var(--mark);
+}
+
+.bubble.error .speaker {
+  color: var(--mark);
 }
 
 .speaker {

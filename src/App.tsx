@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Shell } from "./components/Shell";
 import { parseRoute } from "./domain/route";
 import type { Route } from "./domain/types";
+import { AuthGate } from "./state/auth";
 import { Preview } from "./screens/Preview";
 import { Profile } from "./screens/Profile";
 import { Review } from "./screens/Review";
@@ -22,9 +23,9 @@ export function App() {
   }, [route]);
 
   return (
-    <Shell route={route}>
-      {render(route)}
-    </Shell>
+    <AuthGate>
+      <Shell route={route}>{render(route)}</Shell>
+    </AuthGate>
   );
 }
 

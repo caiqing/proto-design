@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { ModelSuggest } from "./ModelSuggest";
 import { arrivalAt, describeChoice, fenAt, legalSans, locateSan, movePlayedAt, readPgn, type GameRead } from "../domain/chess";
-import { characterLabel, characters, phaseLabel, phases, verdictLabel } from "../domain/labels";
+import { modelSuggestEnabled } from "../domain/flags";
+import { ageBandLabel, characterLabel, characters, phaseLabel, phases, tendencyLabel, verdictLabel } from "../domain/labels";
+import { requestCoachModel, type ModelCitation } from "../domain/modelClient";
 import {
   addableSkillOptions,
   coreMarkCount,
@@ -35,6 +38,7 @@ import {
   taughtLine,
 } from "../domain/talk";
 import type { LessonState, Position, TaughtChoice } from "../domain/types";
+import type { CoachCandidate, CoachGeneration } from "../../shared/modelOutput.ts";
 import { useCoach } from "../state/store";
 import type { BoardArrow } from "./Board";
 import { Board } from "./Board";
@@ -53,7 +57,19 @@ type StageName =
   | "skills"
   | "chart";
 
-type Turn = { id: number; role: "system" | "coach"; text: string };
+type Turn = { id: number; role: "system" | "coach"; text: string; tone?: "error" };
+
+type ModelView = {
+  generation: CoachGeneration;
+  warnings: string[];
+  citations: ModelCitation[];
+};
+
+function modelKey(gameId: string, kind: "position" | "milestones", positionId: string | undefined, ply: number): string {
+  if (kind === "milestones") return `${gameId}:milestones:${String(ply)}`;
+  if (positionId) return `${gameId}:${positionId}`;
+  return `${gameId}:ply:${String(ply)}`;
+}
 
 export function CoachTalk({
   mode,
@@ -99,6 +115,10 @@ export function CoachTalk({
   const [pgnError, setPgnError] = useState("");
   const [boardPly, setBoardPly] = useState(seededPosition?.ply ?? 0);
   const [flipped, setFlipped] = useState(false);
+  const [modelBusy, setModelBusy] = useState(false);
+  const [modelError, setModelError] = useState("");
+  const [modelErrorKey, setModelErrorKey] = useState("");
+  const [modelViews, setModelViews] = useState<Record<string, ModelView>>({});
   const nextId = useRef(1);
   const seenPosition = useRef(positionId || seededPosition?.id || "");
   const logRef = useRef<HTMLDivElement>(null);
@@ -147,8 +167,58 @@ export function CoachTalk({
     });
   }, [mode, positionId, gameId, state.games]);
 
-  function push(role: Turn["role"], text: string) {
-    setTurns((items) => [...items, { id: nextId.current++, role, text }]);
+  function push(role: Turn["role"], text: string, tone?: Turn["tone"]) {
+    setTurns((items) => [...items, { id: nextId.current++, role, text, tone }]);
+  }
+
+  async function askModel(kind: "position" | "milestones") {
+    if (!student || !game || modelBusy) return;
+    const ply = kind === "position" ? (position?.ply ?? boardPly) : boardPly;
+    const key = modelKey(game.id, kind, position?.id, ply);
+    setModelBusy(true);
+    setModelError("");
+    setModelErrorKey(key);
+    push("coach", kind === "milestones" ? "请模型标出少量关键局面。" : "请模型写这个局面的建议。");
+    const result = await requestCoachModel({
+      kind,
+      pgn: game.pgn,
+      ply,
+      title: position?.title || game.title,
+      focus: lesson?.focus ?? game.initialFocus,
+      student: {
+        name: student.name,
+        goal: student.goal,
+        ageBand: ageBandLabel(student.ageBand),
+        tendency: tendencyLabel(student.tendency),
+        ratingLabel: student.ratingLabel,
+      },
+    });
+    setModelBusy(false);
+    if (!result.ok) {
+      setModelError(result.error);
+      push("system", result.error, "error");
+      return;
+    }
+    setModelViews((current) => ({
+      ...current,
+      [key]: { generation: result.generation, warnings: result.warnings, citations: result.citations },
+    }));
+    push("system", result.generation.dialogue);
+    for (const warning of result.warnings) push("system", warning);
+  }
+
+  function adoptGenerated(candidate: CoachCandidate) {
+    if (!position || !lesson) return;
+    const known = position.candidates.some((item) => item.san === candidate.san);
+    if (known) {
+      commit((current) => setTaught(current, position.id, { mode: "candidate", san: candidate.san }));
+    } else {
+      commit((current) =>
+        setTaught(current, position.id, { mode: "custom", san: candidate.san, character: candidate.character }),
+      );
+    }
+    push("coach", `这节先按 ${candidate.gloss}（${candidate.san}）来教。`);
+    push("system", "已写入同一份草稿。可以改成建议之外的着法，也可以这节不指定。");
   }
 
   function commitOn(targetGameId: string, recipe: (lesson: LessonState) => LessonState) {
@@ -297,8 +367,12 @@ export function CoachTalk({
         <div className="talk" data-talk-mode={mode} data-talk-stage={stageName} aria-label="教练对话">
           <div className="talk-log" ref={logRef}>
             {turns.map((turn) => (
-              <article key={turn.id} className={turn.role === "coach" ? "bubble coach" : "bubble"}>
-                <p className="speaker">{turn.role === "coach" ? "教练" : "系统建议"}</p>
+              <article
+                key={turn.id}
+                className={turn.tone === "error" ? "bubble error" : turn.role === "coach" ? "bubble coach" : "bubble"}
+                data-tone={turn.tone ?? turn.role}
+              >
+                <p className="speaker">{turn.tone === "error" ? "没有生成" : turn.role === "coach" ? "教练" : "系统建议"}</p>
                 {turn.text.split("\n").map((line, index) => (
                   <p key={`${String(turn.id)}-${String(index)}`}>{line}</p>
                 ))}
@@ -378,6 +452,32 @@ export function CoachTalk({
             <h2>{game?.title ?? "这盘谱"}</h2>
             <p className="note">{rawWaiting}</p>
             {mode === "review" ? <p>左边棋盘可以翻着法。技能跟踪图仍可看这名学员已经记下的标记。</p> : null}
+            {modelSuggestEnabled && game ? (
+              <>
+                <ModelSuggest
+                  busy={modelBusy}
+                  error={modelErrorKey === modelKey(game.id, "position", undefined, boardPly) ? modelError : ""}
+                  generation={modelViews[modelKey(game.id, "position", undefined, boardPly)]?.generation ?? null}
+                  warnings={modelViews[modelKey(game.id, "position", undefined, boardPly)]?.warnings ?? []}
+                  citations={modelViews[modelKey(game.id, "position", undefined, boardPly)]?.citations ?? []}
+                  askLabel="请模型按当前局面写建议"
+                  sampleStillThere={false}
+                  onAsk={() => void askModel("position")}
+                  onAdopt={null}
+                />
+                <ModelSuggest
+                  busy={modelBusy}
+                  error={modelErrorKey === modelKey(game.id, "milestones", undefined, boardPly) ? modelError : ""}
+                  generation={modelViews[modelKey(game.id, "milestones", undefined, boardPly)]?.generation ?? null}
+                  warnings={modelViews[modelKey(game.id, "milestones", undefined, boardPly)]?.warnings ?? []}
+                  citations={modelViews[modelKey(game.id, "milestones", undefined, boardPly)]?.citations ?? []}
+                  askLabel="请模型标出少量关键局面"
+                  sampleStillThere={false}
+                  onAsk={() => void askModel("milestones")}
+                  onAdopt={null}
+                />
+              </>
+            ) : null}
             <div className="choice-row">
               {student ? (
                 <Button kind="quiet" onClick={() => setStageName("chart")}>
@@ -441,6 +541,20 @@ export function CoachTalk({
           <>
             <DraftStrip position={position} choice={choice} legal={legal} comment={lesson.comments[position.id] ?? ""} />
             <PositionBrief position={position} goal={student.goal} goalCitationIds={student.goalCitationIds} />
+            {modelSuggestEnabled ? (
+              <ModelSuggest
+                busy={modelBusy}
+                error={modelErrorKey === modelKey(game.id, "position", position.id, position.ply) ? modelError : ""}
+                generation={modelViews[modelKey(game.id, "position", position.id, position.ply)]?.generation ?? null}
+                warnings={modelViews[modelKey(game.id, "position", position.id, position.ply)]?.warnings ?? []}
+                citations={modelViews[modelKey(game.id, "position", position.id, position.ply)]?.citations ?? []}
+                askLabel="请模型写这个局面的建议"
+                sampleStillThere
+                onAsk={() => void askModel("position")}
+                onAdopt={adoptGenerated}
+                onSkills={() => setStageName("skills")}
+              />
+            ) : null}
             <div className="choice-row">
               {canTeach(position) ? (
                 <Button onClick={() => setStageName("teach")}>确认或改写要教的着法</Button>

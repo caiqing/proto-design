@@ -3,15 +3,15 @@ import { characterLabel, phaseLabel } from "./labels";
 import type { Game, MoveCharacter, Phase, Position, TaughtChoice } from "./types";
 
 export const prepareOpening =
-  "课前单独准备。从工作台直接进入，不必先打开某一局。这段对话只给教练：系统给建议，你来圈定。产出是草稿，不会变成直接给孩子的完成课。先选定样例学员。";
+  "课前单独准备。从工作台直接进入，不必先打开某一局。这段对话只给教练：系统给建议，你来圈定。产出是草稿，不会变成直接给孩子的完成课。需要时可以请模型另写一版建议。模型要经过本机后端，写不成会直接说明。先选定样例学员。";
 
 export const rawWaiting =
-  "样例限制：这盘棋没有预先准备的关键局面。棋盘和着法可以看。引擎偏好、适合的着法和技能标记都待教练补充。这里不编造引擎评分，也不调用引擎。";
+  "样例限制：这盘棋没有预先准备的关键局面。棋盘和着法可以看。引擎偏好、适合的着法和技能标记都待教练补充。这里不编造引擎评分，也不调用引擎。可以请模型写建议；写不成会说明原因，不会假装已经写成。";
 
 export const suitableFrame = "适合的原因只讲计算负担、是否对攻、是否符合当前训练目标。";
 
 export function reviewOpening(studentName: string, title: string, positionTitle: string): string {
-  return `正在看${studentName}的样例对局「${title}」，当前局面是「${positionTitle}」。对话就在这局里，不必跳到单独的页面再重选。棋盘和决定区照常可用，和这里读写同一份草稿。给孩子看的内容仍走预览页。`;
+  return `正在看${studentName}的样例对局「${title}」，当前局面是「${positionTitle}」。对话就在这局里，不必跳到单独的页面再重选。棋盘和决定区照常可用，和这里读写同一份草稿。需要时请模型另写建议，确认后仍是这份草稿。给孩子看的内容仍走预览页。`;
 }
 
 export function reviewRawOpening(studentName: string, title: string): string {

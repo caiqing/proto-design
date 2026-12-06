@@ -22,6 +22,7 @@ import {
   sessionCookie,
   type SessionBody,
 } from "./session.ts";
+import { converseForCoach } from "./converse.ts";
 import { suggestForCoach } from "./suggest.ts";
 
 type Deps = {
@@ -37,6 +38,7 @@ type AppRoute =
   | { kind: "dev-session" }
   | { kind: "library" }
   | { kind: "suggest" }
+  | { kind: "converse" }
   | { kind: "login" }
   | { kind: "callback" }
   | { kind: "logout" }
@@ -112,6 +114,9 @@ async function dispatch(
     case "suggest":
       await sendSuggest(req, res, deps, fetchImpl, points);
       return;
+    case "converse":
+      await sendConverse(req, res, deps, fetchImpl);
+      return;
     case "login":
       await sendLogin(res, deps, fetchImpl, origin);
       return;
@@ -164,6 +169,7 @@ export function classify(method: string, pathname: string): AppRoute {
   if (method === "POST" && pathname === "/api/dev-session") return { kind: "dev-session" };
   if (method === "GET" && pathname === "/api/library/points") return { kind: "library" };
   if (method === "POST" && pathname === "/api/coach/suggest") return { kind: "suggest" };
+  if (method === "POST" && pathname === "/api/coach/converse") return { kind: "converse" };
   if (method === "GET" && pathname === "/auth/login") return { kind: "login" };
   if (method === "GET" && pathname === "/auth/callback") return { kind: "callback" };
   if (method === "GET" && pathname === "/auth/logout") return { kind: "logout" };
@@ -241,6 +247,31 @@ async function sendSuggest(
     body: raw.value,
     points: loaded.points,
     driveMessage: loaded.message,
+    baseUrl: deps.config.modelBaseUrl,
+    model: deps.config.modelName,
+    apiKey: deps.config.modelApiKey,
+    fetchImpl,
+  });
+  sendJson(res, result.ok ? 200 : 502, result);
+}
+
+async function sendConverse(
+  req: IncomingMessage,
+  res: ServerResponse,
+  deps: Deps,
+  fetchImpl: typeof fetch,
+): Promise<void> {
+  if (!readSession(header(req, "cookie"), deps.config.sessionSecret, deps.now?.() ?? Date.now())) {
+    sendJson(res, 401, { ok: false, error: "登录之后才能请模型对话。" });
+    return;
+  }
+  const raw = await readJson(req, "这次没有生成对话。");
+  if (!raw.ok) {
+    sendJson(res, 400, { ok: false, error: raw.error });
+    return;
+  }
+  const result = await converseForCoach({
+    body: raw.value,
     baseUrl: deps.config.modelBaseUrl,
     model: deps.config.modelName,
     apiKey: deps.config.modelApiKey,
@@ -423,16 +454,19 @@ function contentType(file: string): string {
   return "application/octet-stream";
 }
 
-async function readJson(req: IncomingMessage): Promise<{ ok: true; value: unknown } | { ok: false; error: string }> {
+async function readJson(
+  req: IncomingMessage,
+  failed = "这次没有请模型写建议。",
+): Promise<{ ok: true; value: unknown } | { ok: false; error: string }> {
   try {
     const text = await readBody(req, 200_000);
-    if (!text.trim()) return { ok: false, error: "请求是空的。这次没有请模型写建议。" };
+    if (!text.trim()) return { ok: false, error: `请求是空的。${failed}` };
     return { ok: true, value: JSON.parse(text) as unknown };
   } catch (error) {
     if (error instanceof Error && error.message === "too-large") {
-      return { ok: false, error: "请求太长。这次没有请模型写建议。" };
+      return { ok: false, error: `请求太长。${failed}` };
     }
-    return { ok: false, error: "请求读不下来。这次没有请模型写建议。" };
+    return { ok: false, error: `请求读不下来。${failed}` };
   }
 }
 

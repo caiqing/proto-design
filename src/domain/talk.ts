@@ -3,7 +3,7 @@ import { characterLabel, phaseLabel } from "./labels";
 import type { Game, MoveCharacter, Phase, Position, TaughtChoice } from "./types";
 
 export const prepareOpening =
-  "课前单独准备。从工作台直接进入，不必先打开某一局。这段对话只给教练：系统给建议，你来圈定。产出是草稿，不会变成直接给孩子的完成课。需要时可以请模型另写一版建议。模型要经过本机后端，写不成会直接说明。先选定样例学员。";
+  "课前单独准备。直接说你要做什么，例如「帮小林准备下一节课」，或「导入一盘棋」。系统用话来回。需要选谱、贴 PGN、选着或打技能标记时，会给出一次性表单，填完就收回。产出是给教练的草稿，不会变成直接给孩子的完成课。这段样例对话会标明样例。要模型另写时，说「请模型写建议」。写不成会说明原因，不会把样例说成模型结果。";
 
 export const rawWaiting =
   "样例限制：这盘棋没有预先准备的关键局面。棋盘和着法可以看。引擎偏好、适合的着法和技能标记都待教练补充。这里不编造引擎评分，也不调用引擎。可以请模型写建议；写不成会说明原因，不会假装已经写成。";
@@ -11,7 +11,7 @@ export const rawWaiting =
 export const suitableFrame = "适合的原因只讲计算负担、是否对攻、是否符合当前训练目标。";
 
 export function reviewOpening(studentName: string, title: string, positionTitle: string): string {
-  return `正在看${studentName}的样例对局「${title}」，当前局面是「${positionTitle}」。对话就在这局里，不必跳到单独的页面再重选。棋盘和决定区照常可用，和这里读写同一份草稿。需要时请模型另写建议，确认后仍是这份草稿。给孩子看的内容仍走预览页。`;
+  return `正在看${studentName}的样例对局「${title}」，当前局面是「${positionTitle}」。直接说要看哪个局面、教哪一步、改评语，或给技能打标记。需要选着或打标记时，会给出一次性表单，填完就收回。棋盘和决定区照常可用，和这里读写同一份草稿。给孩子看的内容仍走预览页。要模型另写时，说「请模型写建议」。`;
 }
 
 export function reviewRawOpening(studentName: string, title: string): string {
@@ -19,7 +19,7 @@ export function reviewRawOpening(studentName: string, title: string): string {
 }
 
 export function gameIntro(game: Game, focus: Phase): string {
-  return `已选样例对局「${game.title}」。系统标出 ${String(game.positions.length)} 个关键局面，这节主讲${phaseLabel(focus)}。引擎偏好是事先写好的，这里不调用引擎。点开一个局面，看候选着。`;
+  return `已选样例对局「${game.title}」。系统标出 ${String(game.positions.length)} 个关键局面，这节主讲${phaseLabel(focus)}。引擎偏好是事先写好的，这里不调用引擎。下面按局面分开写候选着。`;
 }
 
 export function canTeach(position: Position): boolean {

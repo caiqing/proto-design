@@ -54,6 +54,17 @@ describe("后端接口", () => {
     expect(failed.ok).toBe(false);
     expect(failed.generation).toBeUndefined();
     expect(failed.error).toContain("没有生成建议");
+
+    const converse = await fetch(`${base}/api/coach/converse`, {
+      method: "POST",
+      headers: { Origin: base, cookie, "Content-Type": "application/json" },
+      body: JSON.stringify({ utterance: "请模型接着说", mode: "prepare" }),
+    });
+    const talked = (await converse.json()) as { ok: boolean; error?: string; messages?: unknown };
+    expect(converse.status).toBe(502);
+    expect(talked.ok).toBe(false);
+    expect(talked.messages).toBeUndefined();
+    expect(talked.error).toContain("没有生成对话");
   });
 
   it("配好登录后会跳到登录中心，回调写回会话", async () => {

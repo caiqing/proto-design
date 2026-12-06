@@ -597,12 +597,28 @@ h2 {
   margin-top: 1rem;
 }
 
+.review-work > * {
+  min-width: 0;
+}
+
+.bubble p,
+.draft-strip,
+.a2ui-form {
+  overflow-wrap: anywhere;
+}
+
 .talk-with-board {
   display: grid;
   grid-template-columns: auto minmax(18rem, 1fr);
   gap: 1.5rem 2rem;
   align-items: start;
   margin-top: 1.25rem;
+}
+
+.talk-with-board > .board-col {
+  position: sticky;
+  top: 1rem;
+  align-self: start;
 }
 
 .talk-solo {
@@ -616,8 +632,7 @@ h2 {
 }
 
 .talk-column {
-  position: sticky;
-  top: 1rem;
+  position: static;
   min-width: 0;
 }
 
@@ -626,27 +641,39 @@ h2 {
   flex-direction: column;
   gap: 0.85rem;
   min-width: 0;
-  max-height: calc(100vh - 2rem);
 }
 
 .talk-log {
   display: grid;
   gap: 0.85rem;
   align-content: start;
-  overflow: auto;
-  flex: 0 1 auto;
-  max-height: 12rem;
 }
 
-.talk-now {
+.talk-composer,
+.a2ui-form {
   display: grid;
   gap: 0.75rem;
-  align-content: start;
-  overflow: auto;
-  flex: 1 1 auto;
-  min-height: 0;
   padding-top: 0.8rem;
   border-top: 1px solid var(--line);
+}
+
+.a2ui-column {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.a2ui-choices {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.a2ui-form .checkline {
+  display: flex;
+  gap: 0.45rem;
+  align-items: flex-start;
 }
 
 .talk-now h2,
@@ -751,6 +778,35 @@ h2 {
   line-height: 1.55;
 }
 
+.review-with-talk {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    "board talk"
+    "decision decision";
+  gap: 1.5rem 2rem;
+  align-items: start;
+  margin-top: 1rem;
+}
+
+.review-with-talk > * {
+  min-width: 0;
+}
+
+.review-with-talk .board-col {
+  grid-area: board;
+}
+
+.review-with-talk .talk-solo {
+  grid-area: talk;
+  margin-top: 0;
+  max-width: none;
+}
+
+.review-with-talk .decision {
+  grid-area: decision;
+}
+
 @media (max-width: 960px) {
   .shell {
     display: block;
@@ -793,11 +849,19 @@ h2 {
   }
 
   .review-work,
+  .review-with-talk,
   .talk-with-board,
   .review-grid,
   .pair,
   .editor-row {
     grid-template-columns: 1fr;
+  }
+
+  .review-with-talk {
+    grid-template-areas:
+      "board"
+      "talk"
+      "decision";
   }
 
   .talk-column {

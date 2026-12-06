@@ -73,8 +73,6 @@ function Draft({ studentId, gameId }: { studentId: string; gameId: string }) {
         {game.dateLabel}，对 {game.opponent}。{game.resultLabel}。{game.timeControlNote}
       </p>
       {game.sampleNote ? <p className="note">{game.sampleNote}</p> : null}
-      <div className="review-work">
-      <div>
       <div className="focus-row">
         <label>
           这节主讲
@@ -109,8 +107,8 @@ function Draft({ studentId, gameId }: { studentId: string; gameId: string }) {
           </button>
         ))}
       </div>
-      <div className="review-grid">
-        <div>
+      <div className={coachTalkEnabled ? "review-with-talk" : "review-grid"}>
+        <div className="board-col">
           <Board
             fen={fenAt(read, boardPly)}
             orientation={orientation}
@@ -158,6 +156,16 @@ function Draft({ studentId, gameId }: { studentId: string; gameId: string }) {
             </div>
           </details>
         </div>
+        {coachTalkEnabled ? (
+          <CoachTalk
+            key={currentGame.id}
+            mode="review"
+            studentId={student.id}
+            gameId={currentGame.id}
+            positionId={position.id}
+            showBoard={false}
+          />
+        ) : null}
         <div className="decision">
           <p className="kicker-free">
             <strong>{position.title}</strong>
@@ -482,18 +490,6 @@ function Draft({ studentId, gameId }: { studentId: string; gameId: string }) {
             ) : null}
           </div>
         </div>
-      </div>
-      </div>
-      {coachTalkEnabled ? (
-        <CoachTalk
-          key={currentGame.id}
-          mode="review"
-          studentId={student.id}
-          gameId={currentGame.id}
-          positionId={position.id}
-          showBoard={false}
-        />
-      ) : null}
       </div>
     </section>
   );

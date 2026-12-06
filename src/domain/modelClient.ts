@@ -1,3 +1,5 @@
+import type { A2uiMessage } from "../../shared/a2ui.ts";
+import type { SurfaceChoices } from "../../shared/a2ui.ts";
 import {
   coachTextLeaks,
   type CoachCandidate,
@@ -165,6 +167,71 @@ function readCitations(value: unknown): ModelCitation[] {
 
 function isCharacter(value: unknown): value is CoachCharacter {
   return value === "solid" || value === "sharp" || value === "simple" || value === "heavy";
+}
+
+export type ConverseWire =
+  | { ok: true; dialogue: string; messages: A2uiMessage[]; warnings: string[] }
+  | { ok: false; error: string };
+
+export async function requestCoachConverse(body: {
+  utterance: string;
+  mode: "prepare" | "review";
+  surfaceId: string;
+  choices: SurfaceChoices;
+  history: { role: "coach" | "system"; text: string }[];
+}): Promise<ConverseWire> {
+  let response: Response;
+  try {
+    response = await fetch("/api/coach/converse", {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+  } catch {
+    return { ok: false, error: "连不上课前后端。这次没有生成对话。" };
+  }
+  try {
+    return interpretConverseResponse(await response.json());
+  } catch {
+    return { ok: false, error: "后端返回的内容读不下来。这次没有生成对话。" };
+  }
+}
+
+export function interpretConverseResponse(payload: unknown): ConverseWire {
+  const record = asRecord(payload);
+  if (!record) return { ok: false, error: "后端返回的内容读不下来。这次没有生成对话。" };
+  if (record.ok !== true) {
+    return {
+      ok: false,
+      error: typeof record.error === "string" && record.error.trim() ? record.error.trim() : "模型没有写成对话。这次没有生成对话。",
+    };
+  }
+  if (typeof record.dialogue !== "string" || !record.dialogue.trim()) {
+    return { ok: false, error: "后端返回的对话读不下来。这次没有生成对话。" };
+  }
+  if (coachTextLeaks(record.dialogue)) {
+    return { ok: false, error: "模型写成了不该出现的评分或名次，已丢弃。这次没有生成对话。" };
+  }
+  const messages = readMessages(record.messages);
+  if (!messages) return { ok: false, error: "后端返回的表单读不下来。这次没有生成对话。" };
+  const warnings = Array.isArray(record.warnings)
+    ? record.warnings.filter((item): item is string => typeof item === "string" && item.trim().length > 0)
+    : [];
+  return { ok: true, dialogue: record.dialogue.trim(), messages, warnings };
+}
+
+function readMessages(value: unknown): A2uiMessage[] | null {
+  if (!Array.isArray(value)) return null;
+  const messages: A2uiMessage[] = [];
+  for (const item of value) {
+    const record = asRecord(item);
+    if (!record || record.version !== "1.0") return null;
+    const keys = ["createSurface", "updateComponents", "updateDataModel", "deleteSurface"].filter((key) => key in record);
+    if (keys.length !== 1) return null;
+    messages.push(item as A2uiMessage);
+  }
+  return messages;
 }
 
 function asRecord(value: unknown): Record<string, unknown> | null {

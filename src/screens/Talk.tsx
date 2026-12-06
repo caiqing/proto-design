@@ -13,8 +13,8 @@ export function Talk() {
   return (
     <section data-screen="talk">
       <h1>课前对话</h1>
-      <p className="lead">课前单独准备。从导航直接进入，不必先打开某一局或某个局面。</p>
-      <p className="quiet">样例。系统给建议，教练圈定。产出是给教练的草稿，不是直接给孩子的完成课。</p>
+      <p className="lead">课前单独准备。用自然语言说你要做什么，不必先打开某一局。</p>
+      <p className="quiet">样例。系统用话来回。需要选谱、贴 PGN、选着或打标记时，给出一次性表单，填完就收回。产出是给教练的草稿。</p>
       <CoachTalk mode="prepare" showBoard />
     </section>
   );

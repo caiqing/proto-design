@@ -15,6 +15,7 @@ export function ModelSuggest({
   onAsk,
   onAdopt,
   onSkills,
+  embedded = false,
 }: {
   busy: boolean;
   error: string;
@@ -26,15 +27,20 @@ export function ModelSuggest({
   onAsk: () => void;
   onAdopt: ((candidate: CoachCandidate) => void) | null;
   onSkills?: () => void;
+  embedded?: boolean;
 }) {
   return (
     <div className="model-suggest" data-model={error ? "error" : generation ? "ready" : "idle"}>
-      <div className="actions">
-        <Button onClick={onAsk} disabled={busy}>
-          {busy ? "正在请模型写建议" : askLabel}
-        </Button>
-      </div>
-      <p className="quiet">模型写的是给教练的草稿，不是引擎评分。写不成会直接说明，不会把事先写好的样例说成模型结果。</p>
+      {embedded ? null : (
+        <>
+          <div className="actions">
+            <Button onClick={onAsk} disabled={busy}>
+              {busy ? "正在请模型写建议" : askLabel}
+            </Button>
+          </div>
+          <p className="quiet">模型写的是给教练的草稿，不是引擎评分。写不成会直接说明，不会把事先写好的样例说成模型结果。</p>
+        </>
+      )}
       {error ? (
         <p className="warn" role="alert">
           {error}
